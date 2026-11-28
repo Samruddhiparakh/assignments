@@ -1,0 +1,33 @@
+#include <stdio.h>
+
+// Function takes pointers to two integers so it can modify the caller's variables
+void swapNumbers(int *ptrA, int *ptrB) {
+    int temp = *ptrA; // Store the value at address ptrA
+    *ptrA = *ptrB;    // Copy value at address ptrB into address ptrA
+    *ptrB = temp;     // Copy saved value into address ptrB
+}
+
+int main(void) {
+    int a, b;
+
+    printf("Enter first number: ");
+    if (scanf("%d", &a) != 1) {
+        printf("Invalid input! Please enter an integer.\n");
+        return 1;
+    }
+
+    printf("Enter second number: ");
+    if (scanf("%d", &b) != 1) {
+        printf("Invalid input! Please enter an integer.\n");
+        return 1;
+    }
+
+    printf("\nBefore swapping: a = %d, b = %d\n", a, b);
+
+    // Pass memory addresses of a and b using the address-of operator (&)
+    swapNumbers(&a, &b);
+
+    printf("After swapping : a = %d, b = %d\n", a, b);
+
+    return 0;
+}
