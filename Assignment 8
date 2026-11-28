@@ -1,0 +1,94 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define BUFFER_SIZE 4096
+
+// Removes trailing newline left by fgets()
+void stripNewline(char str[]) {
+    size_t len = strlen(str);
+    if (len > 0 && str[len - 1] == '\n') {
+        str[len - 1] = '\0';
+    }
+}
+
+int main(void) {
+    char sourcePath[260], destPath[260];
+    unsigned char buffer[BUFFER_SIZE];
+    FILE *srcFile = NULL, *destFile = NULL;
+    size_t bytesRead, bytesWritten;
+    unsigned long long totalBytes = 0;
+    int status = 0;
+
+    printf("Enter source file path: ");
+    if (fgets(sourcePath, sizeof(sourcePath), stdin) == NULL) {
+        fprintf(stderr, "Error reading source file name.\n");
+        return 1;
+    }
+    stripNewline(sourcePath);
+
+    printf("Enter destination file path: ");
+    if (fgets(destPath, sizeof(destPath), stdin) == NULL) {
+        fprintf(stderr, "Error reading destination file name.\n");
+        return 1;
+    }
+    stripNewline(destPath);
+
+    if (sourcePath[0] == '\0' || destPath[0] == '\0') {
+        fprintf(stderr, "File paths cannot be empty.\n");
+        return 1;
+    }
+
+    if (strcmp(sourcePath, destPath) == 0) {
+        fprintf(stderr, "Error: Source and destination files must be different.\n");
+        return 1;
+    }
+
+    // Open source file in read-binary mode
+    srcFile = fopen(sourcePath, "rb");
+    if (srcFile == NULL) {
+        perror("Error opening source file");
+        return 1;
+    }
+
+    // Open destination file in write-binary mode (creates if new, truncates if existing)
+    destFile = fopen(destPath, "wb");
+    if (destFile == NULL) {
+        perror("Error opening destination file");
+        fclose(srcFile);
+        return 1;
+    }
+
+    // Copy chunks until EOF or read/write error
+    while ((bytesRead = fread(buffer, 1, sizeof(buffer), srcFile)) > 0) {
+        bytesWritten = fwrite(buffer, 1, bytesRead, destFile);
+        if (bytesWritten != bytesRead) {
+            perror("Error writing to destination file");
+            status = 1;
+            break;
+        }
+        totalBytes += (unsigned long long)bytesWritten;
+    }
+
+    // Check if the loop stopped due to a read error rather than EOF
+    if (!status && ferror(srcFile)) {
+        perror("Error reading from source file");
+        status = 1;
+    }
+
+    if (fclose(srcFile) != 0) {
+        perror("Warning: Error closing source file");
+        status = 1;
+    }
+
+    if (fclose(destFile) != 0) {
+        perror("Warning: Error closing destination file");
+        status = 1;
+    }
+
+    if (status == 0) {
+        printf("File copied successfully! Total bytes copied: %llu\n", totalBytes);
+    }
+
+    return status;
+}
