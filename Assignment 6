@@ -1,0 +1,60 @@
+#include <stdio.h>
+#include <time.h>
+
+// Recursive function to calculate factorial: n! = n * (n - 1)!
+unsigned long long factorialRecursive(int n) {
+    if (n == 0 || n == 1) {
+        return 1ULL;
+    }
+    return (unsigned long long)n * factorialRecursive(n - 1);
+}
+
+// Iterative (non-recursive) function using a loop
+unsigned long long factorialIterative(int n) {
+    unsigned long long fact = 1ULL;
+    for (int i = 2; i <= n; i++) {
+        fact *= (unsigned long long)i;
+    }
+    return fact;
+}
+
+int main(void) {
+    int n;
+    printf("Enter a non-negative integer (0 to 20 recommended for unsigned long long): ");
+    if (scanf("%d", &n) != 1 || n < 0) {
+        printf("Invalid input! Please enter a non-negative integer.\n");
+        return 1;
+    }
+
+    if (n > 20) {
+        printf("Warning: Factorials above 20! exceed 64-bit unsigned long long and will overflow.\n");
+    }
+
+    // Measure iterative execution time
+    struct timespec startIter, endIter;
+    clock_gettime(CLOCK_MONOTONIC, &startIter);
+    unsigned long long iterResult = factorialIterative(n);
+    clock_gettime(CLOCK_MONOTONIC, &endIter);
+
+    double iterTimeNs = (endIter.tv_sec - startIter.tv_sec) * 1e9 +
+                        (endIter.tv_nsec - startIter.tv_nsec);
+
+    // Measure recursive execution time
+    struct timespec startRec, endRec;
+    clock_gettime(CLOCK_MONOTONIC, &startRec);
+    unsigned long long recResult = factorialRecursive(n);
+    clock_gettime(CLOCK_MONOTONIC, &endRec);
+
+    double recTimeNs = (endRec.tv_sec - startRec.tv_sec) * 1e9 +
+                       (endRec.tv_nsec - startRec.tv_nsec);
+
+    printf("\n=== Factorial Comparison for %d! ===\n", n);
+    printf("Iterative Result : %llu (Time: %.0f ns)\n", iterResult, iterTimeNs);
+    printf("Recursive Result : %llu (Time: %.0f ns)\n", recResult, recTimeNs);
+
+    if (iterResult == recResult) {
+        printf("Status           : Both methods produced the same output.\n");
+    }
+
+    return 0;
+}
